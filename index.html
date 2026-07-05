@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VoiceAssist — AI Support Agent</title>
+  <style>
+    /* ── Design Tokens ── */
+    :root {
+      --bg:        #0a0d12;
+      --surface:   #111520;
+      --border:    #1e2535;
+      --accent:    #4f8ef7;
+      --accent-lo: rgba(79,142,247,0.12);
+      --green:     #3dd68c;
+      --green-lo:  rgba(61,214,140,0.12);
+      --amber:     #f5a623;
+      --red:       #f75a5a;
+      --text:      #e8eaf0;
+      --muted:     #6b7594;
+      --mono:      'JetBrains Mono', 'Fira Code', monospace;
+      --sans:      'Inter', system-ui, sans-serif;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Header ── */
+    header {
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    header h1 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    header span {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-left: auto;
+    }
+
+    /* ── Main Layout ── */
+    main {
+      width: 100%;
+      max-width: 760px;
+      padding: 48px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* ── Hero Section ── */
+    .hero {
+      text-align: center;
+      padding: 12px 0 8px;
+    }
+
+    .hero h2 {
+      font-size: 32px;
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .hero h2 strong {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .hero p {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── Mic Button Card ── */
+    .mic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    /* Waveform bars */
+    .waveform {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 48px;
+    }
+
+    .waveform .bar {
+      width: 4px;
+      border-radius: 2px;
+      background: var(--border);
+      height: 8px;
+      transition: height 0.1s ease, background 0.3s;
+    }
+
+    .waveform.active .bar {
+      background: var(--accent);
+      animation: wave 0.8s ease-in-out infinite;
+    }
+
+    .waveform.active .bar:nth-child(1)  { animation-delay: 0.0s; }
+    .waveform.active .bar:nth-child(2)  { animation-delay: 0.1s; }
+    .waveform.active .bar:nth-child(3)  { animation-delay: 0.2s; }
+    .waveform.active .bar:nth-child(4)  { animation-delay: 0.3s; }
+    .waveform.active .bar:nth-child(5)  { animation-delay: 0.15s; }
+    .waveform.active .bar:nth-child(6)  { animation-delay: 0.05s; }
+    .waveform.active .bar:nth-child(7)  { animation-delay: 0.25s; }
+    .waveform.active .bar:nth-child(8)  { animation-delay: 0.1s; }
+    .waveform.active .bar:nth-child(9)  { animation-delay: 0.2s; }
+    .waveform.active .bar:nth-child(10) { animation-delay: 0.0s; }
+
+    @keyframes wave {
+      0%,100% { height: 6px; }
+      50%      { height: 36px; }
+    }
+
+    /* Mic button */
+    .mic-btn {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent-lo);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      font-size: 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .mic-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    .mic-btn.recording {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      animation: pulse-rec 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse-rec {
+      0%,100% { box-shadow: 0 0 0 0 rgba(247,90,90,0.4); }
+      50%      { box-shadow: 0 0 0 16px rgba(247,90,90,0); }
+    }
+
+    .mic-btn.processing {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+      animation: spin-border 1s linear infinite;
+    }
+
+    @keyframes spin-border {
+      to { transform: rotate(360deg); }
+    }
+
+    .status-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-family: var(--mono);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      min-height: 20px;
+    }
+
+    .status-label.recording { color: var(--red); }
+    .status-label.processing { color: var(--amber); }
+    .status-label.done  { color: var(--green); }
+
+    /* ── Transcript Panel ── */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-header .tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .tag-user    { background: var(--accent-lo); color: var(--accent); }
+    .tag-agent   { background: var(--green-lo);  color: var(--green); }
+    .tag-context { background: rgba(245,166,35,0.12); color: var(--amber); }
+
+    .panel-body {
+      padding: 18px 20px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text);
+      min-height: 54px;
+    }
+
+    .panel-body.mono {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .placeholder { color: var(--border); font-style: italic; }
+
+    /* ── Pipeline Steps ── */
+    .pipeline {
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .step {
+      flex: 1;
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--muted);
+      border-right: 1px solid var(--border);
+      transition: all 0.3s;
+      letter-spacing: 0.04em;
+    }
+
+    .step:last-child { border-right: none; }
+
+    .step .icon { font-size: 18px; display: block; margin-bottom: 4px; }
+
+    .step.active  { background: var(--accent-lo); color: var(--accent); }
+    .step.done    { background: var(--green-lo);  color: var(--green); }
+    .step.pending { opacity: 0.4; }
+
+    /* ── Error ── */
+    .error-box {
+      background: rgba(247,90,90,0.08);
+      border: 1px solid rgba(247,90,90,0.3);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: var(--red);
+      display: none;
+    }
+
+    /* ── Footer ── */
+    footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      padding: 10px 32px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+      display: flex;
+      gap: 20px;
+    }
+
+    footer span { opacity: 0.6; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-dot"></div>
+  <h1>VoiceAssist</h1>
+  <span>Demo · qwen2:0.5b · whisper-tiny</span>
+</header>
+
+<main>
+  <div class="hero">
+    <h2>Talk to your <strong>AI support agent</strong></h2>
+    <p>Press the mic, ask your question, and hear a spoken answer — powered by local LLM + RAG.</p>
+  </div>
+
+  <!-- Pipeline steps -->
+  <div class="pipeline">
+    <div class="step pending" id="step-stt">
+      <span class="icon">🎙️</span>STT
+    </div>
+    <div class="step pending" id="step-rag">
+      <span class="icon">📚</span>RAG
+    </div>
+    <div class="step pending" id="step-llm">
+      <span class="icon">🧠</span>LLM
+    </div>
+    <div class="step pending" id="step-tts">
+      <span class="icon">🔊</span>TTS
+    </div>
+  </div>
+
+  <!-- Mic Card -->
+  <div class="mic-card">
+    <div class="waveform" id="waveform">
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+
+    <button class="mic-btn" id="micBtn" title="Hold to record">
+      🎤
+    </button>
+
+    <div class="status-label" id="statusLabel">Click mic to start recording</div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- Transcript -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="tag tag-user">You said</span>
+    </div>
+    <div class="panel-body" id="transcriptBox">
+      <span class="placeholder">Your question will appear here after recording...</span>
+    </div>
+  </div>
+
+  <!-- Agent Answer -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="tag tag-agent">Agent replied</span>
+    </div>
+    <div class="panel-body" id="answerBox">
+      <span class="placeholder">The AI agent's spoken answer will appear here...</span>
+    </div>
+  </div>
+
+  <!-- Context Used -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="tag tag-context">KB context retrieved</span>
+    </div>
+    <div class="panel-body mono" id="contextBox">
+      <span class="placeholder">RAG context used by the LLM will appear here...</span>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>STT: faster-whisper tiny</span>
+  <span>LLM: ollama / qwen2:0.5b</span>
+  <span>RAG: keyword search</span>
+  <span>TTS: gTTS</span>
+</footer>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  let mediaRecorder = null;
+  let audioChunks   = [];
+  let isRecording   = false;
+
+  const micBtn       = document.getElementById('micBtn');
+  const statusLabel  = document.getElementById('statusLabel');
+  const waveform     = document.getElementById('waveform');
+  const transcriptBox = document.getElementById('transcriptBox');
+  const answerBox    = document.getElementById('answerBox');
+  const contextBox   = document.getElementById('contextBox');
+  const errorBox     = document.getElementById('errorBox');
+
+  const steps = {
+    stt: document.getElementById('step-stt'),
+    rag: document.getElementById('step-rag'),
+    llm: document.getElementById('step-llm'),
+    tts: document.getElementById('step-tts'),
+  };
+
+  // ── Pipeline step helpers ──────────────────────────────────────────────────
+  function resetSteps() {
+    Object.values(steps).forEach(s => {
+      s.className = 'step pending';
+    });
+  }
+
+  function setStep(name, state) {  // state: 'active' | 'done'
+    steps[name].className = `step ${state}`;
+  }
+
+  // ── Status helpers ─────────────────────────────────────────────────────────
+  function setStatus(text, cls = '') {
+    statusLabel.textContent = text;
+    statusLabel.className = `status-label ${cls}`;
+  }
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.style.display = 'block';
+  }
+
+  function clearError() {
+    errorBox.style.display = 'none';
+  }
+
+  // ── Recording ─────────────────────────────────────────────────────────────
+  micBtn.addEventListener('click', async () => {
+    if (isRecording) {
+      stopRecording();
+    } else {
+      await startRecording();
+    }
+  });
+
+  async function startRecording() {
+    clearError();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks  = [];
+
+      mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+      mediaRecorder.onstop = processAudio;
+      mediaRecorder.start();
+
+      isRecording = true;
+      micBtn.className = 'mic-btn recording';
+      micBtn.textContent = '⏹';
+      waveform.classList.add('active');
+      setStatus('Recording... click to stop', 'recording');
+      resetSteps();
+
+    } catch (err) {
+      showError('Microphone access denied. Please allow microphone access and try again.');
+    }
+  }
+
+  function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+      mediaRecorder.stream.getTracks().forEach(t => t.stop());
+    }
+    isRecording = false;
+    micBtn.className = 'mic-btn processing';
+    micBtn.textContent = '⏳';
+    waveform.classList.remove('active');
+    setStatus('Processing...', 'processing');
+  }
+
+  // ── Process audio → API ───────────────────────────────────────────────────
+  async function processAudio() {
+    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+
+    // Convert to WAV via AudioContext for Whisper compatibility
+    let wavBase64;
+    try {
+      wavBase64 = await blobToWavBase64(audioBlob);
+    } catch (err) {
+      showError('Audio encoding failed: ' + err.message);
+      resetMic();
+      return;
+    }
+
+    // Show STT step
+    setStep('stt', 'active');
+    setStatus('Transcribing speech...', 'processing');
+
+    try {
+      const res = await fetch('/voice-query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ audio_base64: wavBase64, audio_format: 'wav' }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || 'Server error');
+      }
+
+      const data = await res.json();
+
+      // Update pipeline visuals
+      setStep('stt', 'done');
+      setStep('rag', 'done');
+      setStep('llm', 'done');
+      setStep('tts', 'active');
+
+      // Update text panels
+      transcriptBox.textContent = data.transcript;
+      answerBox.textContent     = data.llm_answer;
+      contextBox.textContent    = data.context_used;
+
+      setStatus('Playing response...', 'done');
+
+      // Play TTS audio
+      if (data.audio_base64) {
+        await playAudio(data.audio_base64);
+      }
+
+      setStep('tts', 'done');
+      setStatus('Done — click mic for another question', 'done');
+
+    } catch (err) {
+      showError('Error: ' + err.message);
+      setStatus('Something went wrong. Try again.', '');
+    }
+
+    resetMic();
+  }
+
+  // ── Audio helpers ─────────────────────────────────────────────────────────
+
+  async function blobToWavBase64(blob) {
+    // Decode webm audio → PCM → re-encode as WAV
+    const arrayBuf = await blob.arrayBuffer();
+    const audioCtx = new AudioContext({ sampleRate: 16000 });
+    const decoded  = await audioCtx.decodeAudioData(arrayBuf);
+    audioCtx.close();
+
+    const pcm = decoded.getChannelData(0);  // mono
+    const wav = encodeWAV(pcm, 16000);
+    const b64 = btoa(String.fromCharCode(...new Uint8Array(wav)));
+    return b64;
+  }
+
+  function encodeWAV(samples, sampleRate) {
+    const buf    = new ArrayBuffer(44 + samples.length * 2);
+    const view   = new DataView(buf);
+    const write  = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+    const s16    = s => Math.max(-32768, Math.min(32767, s * 32768));
+
+    write(0,  'RIFF');
+    view.setUint32(4,  36 + samples.length * 2, true);
+    write(8,  'WAVE');
+    write(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    write(36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+    for (let i = 0; i < samples.length; i++) {
+      view.setInt16(44 + i * 2, s16(samples[i]), true);
+    }
+    return buf;
+  }
+
+  async function playAudio(base64mp3) {
+    // Detect format: gTTS returns MP3, pyttsx3 returns WAV
+    const binary = atob(base64mp3);
+    const bytes  = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+    // Check if WAV (starts with RIFF) or MP3
+    const isWav  = bytes[0] === 0x52 && bytes[1] === 0x49;  // "RI"
+    const mime   = isWav ? 'audio/wav' : 'audio/mpeg';
+
+    const blob   = new Blob([bytes], { type: mime });
+    const url    = URL.createObjectURL(blob);
+    const audio  = new Audio(url);
+
+    return new Promise((resolve) => {
+      audio.onended = () => { URL.revokeObjectURL(url); resolve(); };
+      audio.onerror = () => { URL.revokeObjectURL(url); resolve(); };
+      audio.play().catch(resolve);
+    });
+  }
+
+  function resetMic() {
+    micBtn.className  = 'mic-btn';
+    micBtn.textContent = '🎤';
+    isRecording = false;
+  }
+</script>
+</body>
+</html>

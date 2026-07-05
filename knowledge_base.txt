@@ -1,0 +1,51 @@
+# Customer Support Knowledge Base
+
+## Shipping & Delivery
+Q: How long does shipping take?
+A: Standard shipping takes 5-7 business days. Express shipping takes 1-2 business days. International shipping takes 10-14 business days.
+
+Q: Do you offer free shipping?
+A: Yes, we offer free standard shipping on all orders above ₹999. Orders below ₹999 have a flat shipping fee of ₹99.
+
+Q: Can I track my order?
+A: Yes, once your order is shipped you will receive a tracking link via email and SMS. You can also track your order on our website under "My Orders".
+
+## Returns & Refunds
+Q: What is your return policy?
+A: We offer a 30-day return policy. Items must be unused, in original packaging, and in the same condition as received.
+
+Q: How do I initiate a return?
+A: To initiate a return, go to My Orders on our website, select the item, and click "Return". Our team will arrange a pickup within 2-3 business days.
+
+Q: When will I get my refund?
+A: Refunds are processed within 5-7 business days after we receive the returned item. The amount is credited back to your original payment method.
+
+## Products
+Q: Are your products covered under warranty?
+A: Yes, all our products come with a 1-year manufacturer warranty covering manufacturing defects.
+
+Q: Do you sell genuine products?
+A: Absolutely. All products are 100% authentic and sourced directly from authorized manufacturers and distributors.
+
+Q: Can I cancel my order?
+A: Orders can be cancelled within 2 hours of placing them. After that, the order enters processing and cannot be cancelled directly. You may return it after delivery.
+
+## Payment
+Q: What payment methods do you accept?
+A: We accept UPI, credit cards, debit cards, net banking, and cash on delivery (COD) for eligible orders.
+
+Q: Is my payment information secure?
+A: Yes, all payments are processed through encrypted, PCI-DSS compliant payment gateways. We do not store your card details.
+
+Q: Why was my payment declined?
+A: Payments can be declined due to insufficient funds, incorrect card details, or bank restrictions. Please retry with a different payment method or contact your bank.
+
+## Account & Support
+Q: How do I reset my password?
+A: Click "Forgot Password" on the login page, enter your registered email, and follow the link sent to reset your password.
+
+Q: How can I contact customer support?
+A: You can reach our support team via live chat on our website, email at support@example.com, or call us at 1800-XXX-XXXX (toll-free) between 9 AM and 6 PM IST.
+
+Q: How do I update my delivery address?
+A: You can update your address in "My Account > Addresses". For an existing order, contact support immediately as address changes are only possible before dispatch.
